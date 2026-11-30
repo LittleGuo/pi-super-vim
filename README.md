@@ -89,62 +89,22 @@ exists.
 ## Install
 
 Install Vim first (`winget install vim.vim`, or the official installer), then the extension.
-**git is recommended** (you can pin a tag):
 
 ```bash
-# pin a version (recommended: behaviour does not change under you)
-pi install git:github.com/LittleGuo/pi-super-vim@v0.3.0
-
-# or track main
 pi install git:github.com/LittleGuo/pi-super-vim@main
 ```
 
-Updating: `pi update git:github.com/LittleGuo/pi-super-vim` (only moves when a new tag/main is
-pushed, otherwise nothing changes).
+Updating: `pi update git:github.com/LittleGuo/pi-super-vim`.
 
 The same package is on npm; versions line up with the repo's `v*` tags (pushed by GitHub Actions
 through Trusted Publishing):
 
 ```bash
-pi install npm:pi-super-vim@0.3.0    # pin
-pi install npm:pi-super-vim          # follow latest
+pi install npm:pi-super-vim
 ```
 
 Identical contents; the only difference is where `pi install` fetches from. For npm, update with
 `pi update --extensions`.
-
-> Maintainers: bump `package.json` → commit and push main → `git tag vX.Y.Z && git push origin vX.Y.Z`.
-> `.github/workflows/publish.yml` runs `npm publish` over OIDC (no npm token; a version can only be
-> published once).
-
-`vim/pi-super-vim.vim` is read by the extension from the package directory itself — no manual copy.
-
-This repo also has `.pi/extensions/pi-super-vim.ts` (a one-line forwarder), so starting pi **in this
-directory** loads it automatically (project-local extensions need the project to be trusted). Note
-that if you already installed the package globally you get two copies here; the extension dedupes
-itself (the second load returns immediately) so you never get two gvim servers — **but the globally
-installed package is the one that takes effect**. To try a local edit immediately, use
-`pi -ne -e ./pi-super-vim.ts` (only that copy) or `pi remove git:github.com/LittleGuo/pi-super-vim@main`
-first; for a real release, push main and `pi update`.
-
-You can also load a single file explicitly:
-
-```powershell
-pi --extension D:\new-start\PI-EXTENSIONS\pi-super-vim\pi-super-vim.ts
-```
-
-Or skip packages entirely and drop the files in by hand (pi loads subdirectories with `index.ts`):
-
-```
-%USERPROFILE%\.pi\agent\extensions\pi-super-vim\index.ts        <- renamed/copied from pi-super-vim.ts
-%USERPROFILE%\.pi\agent\extensions\pi-super-vim\vim\pi-super-vim.vim
-```
-
-If you want `:Pi` in a vim you started yourself (not only in pi's own tab/pane):
-
-```
-/pivim install      # copies vim/pi-super-vim.vim and pi-clip.ps1 to ~/.vim/plugin/
-```
 
 ## Usage
 
@@ -174,7 +134,7 @@ The walk-through below uses the gvim window (pane differences are in [Pane mode]
 | `:PiClose` | Close this tab (kept if it holds unsent text) |
 | `:Img` | Paste a clipboard image as `[#imgN]`, sent with `:Pi` (see [Pasting images](#pasting-images-img)) |
 
-Clearing rules (so your draft is never eaten):
+Clearing rules:
 
 * when the tab is opened after a run, it is cleared if it holds **what was already sent** or you
   never touched it;
@@ -356,98 +316,3 @@ The size is `lines / pi's terminal rows` (or `cols / columns`) turned into a `wt
 WT rounds to pixels, so expect ±1–2 lines. Env vars `PI_SUPER_VIM_PANE_SPLIT=h|v`,
 `PI_SUPER_VIM_PANE_LINES` and `PI_SUPER_VIM_PANE_COLS` are the initial values (anything set with
 `/pivim` wins and is remembered).
-
-## Configuration (environment variables)
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `PI_SUPER_VIM_SERVER` | `PI_SUPER_VIM` | gvim server name |
-| `PI_SUPER_VIM_DIR` | `%TEMP%\pi-super-vim` | request / draft / command files |
-| `PI_SUPER_VIM_GVIM` | auto-detected | path to `gvim.exe` |
-| `PI_SUPER_VIM_CLIENT` | auto-detected | path to console `vim.exe` (used to read output) |
-| `PI_SUPER_VIM_PLUGIN` | `vim/pi-super-vim.vim` next to this file | vim plugin path |
-| `PI_SUPER_VIM_AUTO` | `1` | `0` = do not open vim automatically after a run, only via `/pivim` |
-| `PI_SUPER_VIM_STARTINSERT` | `1` | enter insert mode when the tab opens |
-| `PI_SUPER_VIM_CLOSE` | `1` | close the tab when pi exits |
-| `PI_SUPER_VIM_TARGET` | `pane` | `gvim` = use a separate gvim window (or `/pivim gvim`) |
-| `PI_SUPER_VIM_PANE_SPLIT` | `down` | where vim goes: `up` / `down` / `left` / `right` (`h`/`v` = down/right) |
-| `PI_SUPER_VIM_PANE_LINES` | `20` | height for up/down splits (text lines) |
-| `PI_SUPER_VIM_PANE_COLS` | `60` | width for left/right splits (text columns) |
-| `PI_SUPER_VIM_PANE_KEEP` | `1` | `0` = close the pane after `:Pi` and split a new one when pi answers |
-| `PI_SUPER_VIM_PANE_WINDOW` | `0` | target for `wt -w`: `0` = most recently used window; a name (e.g. `pivim`) = always that window, creating it if needed |
-| `PI_SUPER_VIM_PANE_FOCUS` | `1` | `0` = do not pull focus when vim comes back (no `move-focus`) |
-| `PI_SUPER_VIM_WT` | auto-detected | path to `wt.exe` |
-| `PI_SUPER_VIM_DEBUG` | `0` | `1` = append to `<control dir>/debug.log` |
-
-Vim-side variables (in your vimrc, or `:let` once pi has opened the tab; they only affect that server):
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `g:pi_super_vim_startinsert` | `1` | same as `PI_SUPER_VIM_STARTINSERT` |
-| `g:pi_super_vim_draft` | `1` | save unsent text when vim is closed |
-| `g:pi_super_vim_tabline` | `1` | take over an (empty) `tabline` to show the tab label |
-| `g:pi_super_vim_img` | `1` | enable `:Img` and its whole-placeholder delete mappings |
-| `g:pi_super_vim_img_max` | `4194304` | max bytes per image for `:Img` |
-| `g:pi_super_vim_clip_exe` | auto (`powershell.exe` → `pwsh`) | PowerShell used to read the clipboard |
-| `g:pi_super_vim_clip_script` | `pi-clip.ps1` next to the plugin | clipboard script path |
-
-## Troubleshooting
-
-* `/pivim` reports `Windows Terminal did not open a pane`: the single-instance command channel of
-  WT is broken — `wt.exe` still exits 0 but the window ignores it (a manual `wt -w 0 split-pane`
-  fails the same way). That is WT's own state; restart Windows Terminal. If you cannot restart right
-  now, use `/pivim gvim`.
-* `/pivim` says `vim is already open in the pane`: the pane is still there (maybe on another tab, or
-  squeezed to nothing) and it is not a new split; close that pane (`Ctrl+Shift+W`) or press Enter on
-  its prompt, then `/pivim` again.
-* `/pivim status`: first check that the gvim / client / plugin paths were found.
-* With `PI_SUPER_VIM_DEBUG=1`, look at `%TEMP%\pi-super-vim\debug.log`: every `--serverlist` and
-  `--remote-expr` call with its result is in there.
-* `E449 invalid expression` usually means a `|` or similar leaked into a `--remote-expr` expression.
-  This extension never builds long expressions; it writes the whole vim script to `<sid>.cmd.vim`
-  and calls `execute(readfile(...))`, so it cannot hit that.
-* `gvim not found`: install the official Vim for Windows, or set `PI_SUPER_VIM_GVIM`.
-* The first open takes 0.2–1 s (start gvim, wait for the server to register); afterwards a tab switch
-  is about two vim client calls (~0.15 s), which is not noticeable.
-
-## Self-tests
-
-No model, no pi needed:
-
-```powershell
-node test/harness.mjs
-```
-
-It loads the extension, fakes the pi API and context, opens a tab, types into it with the real vim
-plugin and hits `:Pi` / `:w`, then checks the text pi received, the clearing rules, draft protection,
-a second session's tab, queueing while busy and closing on exit. It closes the test gvim itself.
-
-Pane mode (runs in its **own** WT window called `pi-super-vim-test`, never in the one pi runs in,
-and closes it afterwards):
-
-```powershell
-node test/pane.mjs
-```
-
-It checks that the pane really splits, that `:Pi` keeps it waiting (launcher loop), that
-`/pivim show` and the next settled run put a new vim back into **the same** pane (no new split),
-that `:q` lets the pane go and the next run splits a new one; it also runs a real vim to verify the
-`.pane.sent` signal written by `:Pi`.
-
-Settings model (tabs / rows / values / number input; no terminal):
-
-```powershell
-node test/settings.mjs
-```
-
-Pasting images (real gvim, real mappings, real round trip, but `test/fake-clip.ps1` stands in for
-the clipboard — your clipboard is never touched):
-
-```powershell
-node test/image.mjs
-```
-
-It checks that `:Img` inserts the placeholder and writes the file, number reuse/increment, whole-block
-deletion with `<BS>` and `<Del>`, that a failing clipboard inserts nothing and reports it, that other
-buffers have no `:Img`; and on the pi side: text + images sent in order, files deleted after sending,
-missing files sent as text only with a warning.

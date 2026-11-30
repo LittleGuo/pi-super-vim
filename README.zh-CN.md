@@ -32,12 +32,12 @@ pi 里敲下的输入。
 
 全在 vim 里，手不用离开键盘：
 
-| 命令 | 作用 |
-| --- | --- |
-| `:Pi` / `:w` | 把这段 prompt 发给 pi（pi 正忙就自动排队） |
-| `:PiSteer` | 插话，打断当前这一轮 |
-| `:Img` | **把剪贴板里的截图贴成一个 `[#imgN]`**，`:Pi` 时作为真正的图片和文本一起发给模型 |
-| `:PiClear` / `:PiClose` | 清空 / 关掉当前 tab（没发的字会留成草稿） |
+| 命令                    | 作用                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `:Pi` / `:w`            | 把这段 prompt 发给 pi（pi 正忙就自动排队）                                       |
+| `:PiSteer`              | 插话，打断当前这一轮                                                             |
+| `:Img`                  | **把剪贴板里的截图贴成一个 `[#imgN]`**，`:Pi` 时作为真正的图片和文本一起发给模型 |
+| `:PiClear` / `:PiClose` | 清空 / 关掉当前 tab（没发的字会留成草稿）                                        |
 
 最常用的一条大概是贴图：
 
@@ -56,17 +56,17 @@ Esc
 
 ## 组成
 
-| 文件 | 作用 |
-| --- | --- |
-| `pi-super-vim.ts` | pi 扩展：管理 gvim server / WT pane、按 session 开关 tab、监听请求文件、投递给 pi |
-| `settings.ts` | `/pivim setting` 设置界面（数据 + 界面，中英双语） |
-| `vim/pi-super-vim.vim` | vim 这一半：维护 prompt buffer、`:Pi` 等命令、`:Img` 贴图、tab 标题、草稿保护 |
-| `vim/pi-clip.ps1` | 读 Windows 剪贴板（截图 / 复制的图片文件 / 图片路径），落盘成 `imgN.<ext>`，供 `:Img` 调用 |
-| `.pi/extensions/pi-super-vim.ts` | 让 pi 在本项目里自动加载上面的扩展（转发一行） |
-| `test/harness.mjs` | gvim 模式自测（假的 pi API + 真 gvim 往返） |
-| `test/pane.mjs` | WT 分屏自测（假的 pi API + 真 pane + 真 vim） |
-| `test/settings.mjs` | `/pivim setting` 的数据层自测（tab/行/值/输入校验） |
-| `test/image.mjs` | `:Img` 自测（真 gvim + 假剪贴板 + 假 pi），不碰你真实剪贴板 |
+| 文件                             | 作用                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------ |
+| `pi-super-vim.ts`                | pi 扩展：管理 gvim server / WT pane、按 session 开关 tab、监听请求文件、投递给 pi          |
+| `settings.ts`                    | `/pivim setting` 设置界面（数据 + 界面，中英双语）                                         |
+| `vim/pi-super-vim.vim`           | vim 这一半：维护 prompt buffer、`:Pi` 等命令、`:Img` 贴图、tab 标题、草稿保护              |
+| `vim/pi-clip.ps1`                | 读 Windows 剪贴板（截图 / 复制的图片文件 / 图片路径），落盘成 `imgN.<ext>`，供 `:Img` 调用 |
+| `.pi/extensions/pi-super-vim.ts` | 让 pi 在本项目里自动加载上面的扩展（转发一行）                                             |
+| `test/harness.mjs`               | gvim 模式自测（假的 pi API + 真 gvim 往返）                                                |
+| `test/pane.mjs`                  | WT 分屏自测（假的 pi API + 真 pane + 真 vim）                                              |
+| `test/settings.mjs`              | `/pivim setting` 的数据层自测（tab/行/值/输入校验）                                        |
+| `test/image.mjs`                 | `:Img` 自测（真 gvim + 假剪贴板 + 假 pi），不碰你真实剪贴板                                |
 
 ## 环境要求
 
@@ -83,56 +83,21 @@ Esc
 
 ## 安装
 
-先装 Vim（`winget install vim.vim`，或官网安装包），再装扩展。**推荐 git**（能锁 tag）：
+先装 Vim（`winget install vim.vim`，或官网安装包），再装扩展。
 
 ```bash
-# 锁版本（推荐，行为不会突然变）
-pi install git:github.com/LittleGuo/pi-super-vim@v0.3.0
-
-# 跟最新
 pi install git:github.com/LittleGuo/pi-super-vim@main
 ```
 
-以后更新：`pi update git:github.com/LittleGuo/pi-super-vim`（拉到新 tag/main 才会变，不推就不动）。
+以后更新：`pi update git:github.com/LittleGuo/pi-super-vim`。
 
 npm 上也有一份，版本和仓库的 `v*` tag 对齐（推 tag 时由 GitHub Actions 用 Trusted Publishing 自动发）：
 
 ```bash
-pi install npm:pi-super-vim@0.3.0    # 锁版本
-pi install npm:pi-super-vim          # 跟 latest
+pi install npm:pi-super-vim
 ```
 
 内容一模一样，区别只是 `pi install` 从哪拉。npm 版更新用 `pi update --extensions`。
-
-> 维护者发版：改 `package.json` 版本 → 提交推 main → `git tag vX.Y.Z && git push origin vX.Y.Z`，
-> `.github/workflows/publish.yml` 会跑 `npm publish`（OIDC，不用 npm token；版本号不能重复）。
-
-`vim/pi-super-vim.vim` 由扩展从包所在目录直接读，不用手动复制。
-
-本仓库里还有 `.pi/extensions/pi-super-vim.ts`（一行转发），所以在**这个目录**启动 pi 会自动加载
-（项目本地扩展需要信任该项目）。注意：如果你已经全局安装过这个包，在这里启动 pi 会加载到两份，
-扩展自己会去重（第二次加载直接跳过），不会出现两个 gvim —— **但生效的是全局包那份**。
-所以在仓库里改了代码想立刻验证，要么 `pi -ne -e ./pi-super-vim.ts`（只加载这一份），
-要么先 `pi remove git:github.com/LittleGuo/pi-super-vim@main`；正式发布还是推 main 后 `pi update`。
-
-也可以显式加载单个文件：
-
-```powershell
-pi --extension D:\new-start\PI-EXTENSIONS\pi-super-vim\pi-super-vim.ts
-```
-
-不想走 package 也可以手工丢文件（pi 会加载带 `index.ts` 的子目录）：
-
-```
-%USERPROFILE%\.pi\agent\extensions\pi-super-vim\index.ts        <- 由 pi-super-vim.ts 改名/复制
-%USERPROFILE%\.pi\agent\extensions\pi-super-vim\vim\pi-super-vim.vim
-```
-
-如果你还想在自己手动启动的 vim 里也能用 `:Pi`（而不只是 pi 开的 tab/pane 里）：
-
-```
-/pivim install      # 复制 vim/pi-super-vim.vim 和 pi-clip.ps1 到 ~/.vim/plugin/
-```
 
 ## 使用
 
@@ -149,34 +114,34 @@ pi --extension D:\new-start\PI-EXTENSIONS\pi-super-vim\pi-super-vim.ts
 3. 写你的下一段 prompt。
 4. `Esc` 然后：
 
-| vim 命令 | 作用 |
-| --- | --- |
-| `:Pi` | 发送（pi 空闲就立刻开始；pi 正忙就排队，等同 followUp） |
-| `:PiQueue` | 显式排队，等当前这一轮结束后再处理 |
-| `:PiSteer` | 插话 / 打断当前这一轮（steer） |
-| `:w` | 和 `:Pi` 一样，等于「提交」（不会写磁盘） |
-| `:PiClear` | 清空 buffer（`u` 可以撤销回来） |
-| `:PiClose` | 关掉这个 tab（里面有没发的字时会保留） |
-| `:Img` | 把剪贴板里的图片贴成一个 `[#imgN]`，随 `:Pi` 一起发给 pi（见下面「贴图」） |
+| vim 命令   | 作用                                                                       |
+| ---------- | -------------------------------------------------------------------------- |
+| `:Pi`      | 发送（pi 空闲就立刻开始；pi 正忙就排队，等同 followUp）                    |
+| `:PiQueue` | 显式排队，等当前这一轮结束后再处理                                         |
+| `:PiSteer` | 插话 / 打断当前这一轮（steer）                                             |
+| `:w`       | 和 `:Pi` 一样，等于「提交」（不会写磁盘）                                  |
+| `:PiClear` | 清空 buffer（`u` 可以撤销回来）                                            |
+| `:PiClose` | 关掉这个 tab（里面有没发的字时会保留）                                     |
+| `:Img`     | 把剪贴板里的图片贴成一个 `[#imgN]`，随 `:Pi` 一起发给 pi（见下面「贴图」） |
 
-清空规则（按你的要求，但不会吃掉你的草稿）：
+清空规则：
 
 * 这一轮结束后打开 tab 时，如果里面是**上次已经发出去的**内容，或者你根本没动过 -> 清空；
 * 如果你在 pi 回答期间已经写了下一条、还没发 -> **保留**，绝不覆盖。
 
 pi 里的命令：
 
-| 命令 | 作用 |
-| --- | --- |
-| `/pivim setting` | 打开设置界面（见下面「设置界面」） |
-| `/pivim` / `/pivim show` | 没有 vim 就拉起来（pane 模式：没有 pane 就 split，pane 在等就叫出 vim）；已经开着就什么都不做 |
-| `/pivim pane` / `/pivim gvim` | 切换形态，会被记住 |
-| `/pivim split up` / `down` / `left` / `right` | vim 在 pi 的哪边（默认 down；`h`/`v` 是旧名字，等同 down/right） |
-| `/pivim keep on` / `keep off` | `:Pi` 发出后 pane 是否留着等 pi（默认 on；off = 发完即关、回复后重开） |
-| `/pivim lines N` / `cols N` | 分屏大小：文字行数（默认 20）/ 文字列数（默认 60） |
-| `/pivim status` | 打印 target / 分屏设置 / gvim / client / 插件 / 控制目录 / session，排查用 |
-| `/pivim close` | 关闭当前 session 的 tab（pane 模式发个退出信号：等着的 pane 直接关，正在写的有草稿就等它自己关） |
-| `/pivim install` | 把 vim 插件和贴图脚本复制到 `~/.vim/plugin/` |
+| 命令                                          | 作用                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `/pivim setting`                              | 打开设置界面（见下面「设置界面」）                                                               |
+| `/pivim` / `/pivim show`                      | 没有 vim 就拉起来（pane 模式：没有 pane 就 split，pane 在等就叫出 vim）；已经开着就什么都不做    |
+| `/pivim pane` / `/pivim gvim`                 | 切换形态，会被记住                                                                               |
+| `/pivim split up` / `down` / `left` / `right` | vim 在 pi 的哪边（默认 down；`h`/`v` 是旧名字，等同 down/right）                                 |
+| `/pivim keep on` / `keep off`                 | `:Pi` 发出后 pane 是否留着等 pi（默认 on；off = 发完即关、回复后重开）                           |
+| `/pivim lines N` / `cols N`                   | 分屏大小：文字行数（默认 20）/ 文字列数（默认 60）                                               |
+| `/pivim status`                               | 打印 target / 分屏设置 / gvim / client / 插件 / 控制目录 / session，排查用                       |
+| `/pivim close`                                | 关闭当前 session 的 tab（pane 模式发个退出信号：等着的 pane 直接关，正在写的有草稿就等它自己关） |
+| `/pivim install`                              | 把 vim 插件和贴图脚本复制到 `~/.vim/plugin/`                                                     |
 
 `/pivim` 的「什么都不做」是字面意思：pane 里 vim 已经开着、或 gvim 已经有这个 session 的 tab，就不切 tab、不改 buffer（不会把正在写的字清掉）；只有没开时才建。
 
@@ -194,14 +159,14 @@ Tab/Shift+Tab/←/→：切页 · ↑/↓：移动 · Enter/Space：更改 · Es
   语言                                   zh
 ```
 
-| tab | 行 | 值 |
-| --- | --- | --- |
-| 常规 | 模式 | `pane` / `gvim` |
-| 常规 | 语言 | `en` / `zh`（默认 `en`；目前只影响设置界面本身） |
-| pane | 分屏 | 上 / 下 / 左 / 右 |
+| tab  | 行       | 值                                                |
+| ---- | -------- | ------------------------------------------------- |
+| 常规 | 模式     | `pane` / `gvim`                                   |
+| 常规 | 语言     | `en` / `zh`（默认 `en`；目前只影响设置界面本身）  |
+| pane | 分屏     | 上 / 下 / 左 / 右                                 |
 | pane | 分屏行数 | 数字（Enter 进入输入，输完 Enter 确认、Esc 取消） |
-| pane | 分屏常驻 | 是 / 否（= `keep`） |
-| gvim | — | 暂时没有要配的 |
+| pane | 分屏常驻 | 是 / 否（= `keep`）                               |
+| gvim | —        | 暂时没有要配的                                    |
 
 改动**立即生效**并写进 `prefs`（重启 pi 也记得）；切到 `gvim` 时会把正在等的 pane 收掉。
 `prompt` 模式下没有界面，用 `/pivim ...` 命令代替。
@@ -247,12 +212,12 @@ Tab/Shift+Tab/←/→：切页 · ↑/↓：移动 · Enter/Space：更改 · Es
 
 **剪贴板里能是什么**（按优先级试，都在 `vim/pi-clip.ps1` 里）：
 
-| 剪贴板内容 | 典型操作 | 结果 |
-| --- | --- | --- |
-| 位图 | Win+Shift+S 截图、浏览器「复制图片」 | 转成 PNG 落盘 |
-| 文件（资源管理器复制） | 选中 `a.png` 按 Ctrl+C | 拷原文件字节 |
-| 文本路径 | 从别处复制了一个 `C:\...\a.png` | 认带引号 / `file://` / `~` / 相对路径，校验后读 |
-| 什么都没有 | — | 命令行提示 `pi: 剪贴板里没有图片…`，不插入占位符 |
+| 剪贴板内容             | 典型操作                             | 结果                                             |
+| ---------------------- | ------------------------------------ | ------------------------------------------------ |
+| 位图                   | Win+Shift+S 截图、浏览器「复制图片」 | 转成 PNG 落盘                                    |
+| 文件（资源管理器复制） | 选中 `a.png` 按 Ctrl+C               | 拷原文件字节                                     |
+| 文本路径               | 从别处复制了一个 `C:\...\a.png`      | 认带引号 / `file://` / `~` / 相对路径，校验后读  |
+| 什么都没有             | —                                    | 命令行提示 `pi: 剪贴板里没有图片…`，不插入占位符 |
 
 **几条行为约定**：
 
@@ -318,91 +283,3 @@ Tab/Shift+Tab/←/→：切页 · ↑/↓：移动 · Enter/Space：更改 · Es
 也可以用环境变量 `PI_SUPER_VIM_PANE_SPLIT=h|v`、`PI_SUPER_VIM_PANE_LINES`、`PI_SUPER_VIM_PANE_COLS`
 作为初始值（`/pivim` 里设的值优先，且会被记住）。
 
-## 配置（环境变量）
-
-| 变量 | 默认 | 说明 |
-| --- | --- | --- |
-| `PI_SUPER_VIM_SERVER` | `PI_SUPER_VIM` | gvim server 名 |
-| `PI_SUPER_VIM_DIR` | `%TEMP%\pi-super-vim` | 请求/草稿/命令文件目录 |
-| `PI_SUPER_VIM_GVIM` | 自动查找 | `gvim.exe` 路径 |
-| `PI_SUPER_VIM_CLIENT` | 自动查找 | console `vim.exe` 路径（拿输出用） |
-| `PI_SUPER_VIM_PLUGIN` | 本目录 `vim/pi-super-vim.vim` | vim 插件路径 |
-| `PI_SUPER_VIM_AUTO` | `1` | `0` = 一轮结束后不自动弹 vim，只用 `/pivim` |
-| `PI_SUPER_VIM_STARTINSERT` | `1` | 打开 tab 时是否直接进插入模式 |
-| `PI_SUPER_VIM_CLOSE` | `1` | pi 退出时是否关闭 tab |
-| `PI_SUPER_VIM_TARGET` | `pane` | `gvim` = 用独立 gvim 窗口（也可用 `/pivim gvim`） |
-| `PI_SUPER_VIM_PANE_SPLIT` | `h` | 分屏方向：`h` 上下，`v` 左右 |
-| `PI_SUPER_VIM_PANE_LINES` | `20` | 上下分屏时的高度（文字行数） |
-| `PI_SUPER_VIM_PANE_COLS` | `60` | 左右分屏时的宽度（文字列数） |
-| `PI_SUPER_VIM_PANE_KEEP` | `1` | `0` = `:Pi` 发完就关 pane（回复后重新 split），不留着等 |
-| `PI_SUPER_VIM_PANE_WINDOW` | `0` | `wt -w` 的目标：`0` = 最近使用的 WT 窗口；给个名字（如 `pivim`）= 固定用那个窗口，没有就新建 |
-| `PI_SUPER_VIM_PANE_FOCUS` | `1` | `0` = pane 里的 vim 回来时不抢焦点（不动 `move-focus`） |
-| `PI_SUPER_VIM_WT` | 自动查找 | `wt.exe` 路径 |
-| `PI_SUPER_VIM_DEBUG` | `0` | `1` = 往 `<控制目录>/debug.log` 写日志 |
-
-vim 侧变量（可放 vimrc，或者等 pi 打开 tab 后 `:let`，只影响这个 server）：
-
-| 变量 | 默认 | 说明 |
-| --- | --- | --- |
-| `g:pi_super_vim_startinsert` | `1` | 同 `PI_SUPER_VIM_STARTINSERT` |
-| `g:pi_super_vim_draft` | `1` | 关掉 vim 时是否保存未发送草稿 |
-| `g:pi_super_vim_tabline` | `1` | 是否接管（空的）`tabline` 显示 tab 名 |
-| `g:pi_super_vim_img` | `1` | 是否启用 `:Img` 和它的两个整块删除映射 |
-| `g:pi_super_vim_img_max` | `4194304` | `:Img` 单张图片字节上限 |
-| `g:pi_super_vim_clip_exe` | 自动（`powershell.exe` → `pwsh`） | 读剪贴板用的 PowerShell |
-| `g:pi_super_vim_clip_script` | 插件旁边的 `pi-clip.ps1` | 读剪贴板的脚本路径 |
-
-## 排查
-
-* `/pivim` 报 `Windows Terminal did not open a pane`：WT 的单实例命令通道坏了——`wt.exe` 退出码还是 0，
-  但窗口不理它（手动 `wt -w 0 split-pane` 也一样）。这是 WT 自己的状态，重启 Windows Terminal 就好；
-  不想重启就先用 `/pivim gvim`。
-* `/pivim` 说 `vim is already open in the pane`：那块 pane 还在（可能在别的 tab 或被挤成一条），
-  不是新 split；关掉那个 pane（`Ctrl+Shift+W`）或按它的提示回车，再 `/pivim`。
-* `/pivim status`：先看 gvim / client / 插件路径是否都找到了。
-* `PI_SUPER_VIM_DEBUG=1` 后看 `%TEMP%\pi-super-vim\debug.log`：每次 `--serverlist`、
-  `--remote-expr` 的内容和结果都在里面。
-* 报 `E449 收到无效的表达式` 一般是 `--remote-expr` 的表达式里混进了 `|` 之类的东西。
-  本扩展不自己拼长表达式，而是把整段 vim 脚本写到 `<sid>.cmd.vim` 再
-  `execute(readfile(...))`，所以不会踩这个坑。
-* 报 `gvim not found`：装官方 Vim for Windows，或者设 `PI_SUPER_VIM_GVIM`。
-* 第一次打开要 0.2~1s（启动 gvim + 等 server 注册），之后每次切 tab 大约 2 次 vim client 调用（~0.15s），
-  对交互没有影响。
-
-## 自测
-
-不需要模型、不需要 pi：
-
-```powershell
-node test/harness.mjs
-```
-
-它会：加载扩展 -> 造假 pi API / 假 ctx -> 开 tab -> 用真的 vim 插件写内容并 `:Pi` / `:w` ->
-检查 pi 收到的文本、清空规则、草稿保护、第二个 session 的 tab、忙时排队、退出时关 tab。
-跑完自己 `qa!` 关掉测试用的 gvim。
-
-分屏模式的自测（会在**自己的**那个名为 `pi-super-vim-test` 的 WT 窗口里跑，不碰你 pi 所在的窗口，跑完自己关掉）：
-
-```powershell
-node test/pane.mjs
-```
-
-它会检查：pane 真的 split 出来了、`:Pi` 之后 pane 留着在等（launcher 循环）、`/pivim show`
-和下一轮结算都把新 vim 放回**同一个** pane（不重新 split）、`:q` 之后 pane 关掉、再下一轮重新 split；
-顺带跑一个真 vim 验证 `:Pi` 写出的 `.pane.sent` 信号。
-
-设置界面的自测（只测数据层：tab/行/值/输入校验，不用终端）：
-
-```powershell
-node test/settings.mjs
-```
-
-贴图的自测（真 gvim、真映射、真往返，但剪贴板用 `test/fake-clip.ps1` 顶替，不碰你的剪贴板）：
-
-```powershell
-node test/image.mjs
-```
-
-它会检查：`:Img` 插入占位符、文件落盘、编号复用/递增、`<BS>` 和 `<Del>` 整块删除、
-剪贴板失败时不插入并报错、别的 buffer 里没有 `:Img`；以及 pi 侧：文本 + 图片按顺序发送、
-发完删文件、文件丢了只发文本并 warn。
